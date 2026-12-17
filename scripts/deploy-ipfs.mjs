@@ -85,7 +85,7 @@ console.log("CID:    ", cid);
    it looks correct and resolves to nothing. */
 const configured = process.env.NEXT_PUBLIC_PINATA_GATEWAY || "";
 const GATEWAY = /gateway\.pinata\.cloud/.test(configured) || !configured
-  ? "https://ipfs.onchain-id.id"
+  ? "https://ipfs.hectormorel.xyz"
   : configured;
 console.log("URL:    ", `${GATEWAY.replace(/\/+$/, "")}/ipfs/${cid}/`);
 

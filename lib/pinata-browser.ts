@@ -83,6 +83,6 @@ export async function uploadHtmlToPinata(
 export function ipfsUrl(cid: string): string {
   // gateway.pinata.cloud is the shared public gateway and 403s content pinned
   // to our account — a URL built on it looks right and resolves to nothing.
-  const gw = process.env.NEXT_PUBLIC_PINATA_GATEWAY ?? "https://ipfs.onchain-id.id";
+  const gw = process.env.NEXT_PUBLIC_PINATA_GATEWAY ?? "https://ipfs.hectormorel.xyz";
   return `${gw.replace(/\/+$/, "")}/ipfs/${cid}`;
 }
