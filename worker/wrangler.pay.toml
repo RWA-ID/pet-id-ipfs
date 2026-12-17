@@ -42,7 +42,7 @@ GOOGLE_CLIENT_ID = "752188204705-qafp666708ta62hl1lmlb22g2oo0sl8d.apps.googleuse
 REGISTRAR_ADDRESS = "0xe189666820863F6e7c578c81eFd7ED9eAb24d1bb"
 # Hosts the app is served from. Checkout return URLs must be on one of these,
 # or the endpoint would be an open redirect.
-ALLOWED_ORIGINS = "https://petid.eth.link,https://petid.eth.limo,https://ipfs.onchain-id.id,http://localhost:3000"
+ALLOWED_ORIGINS = "https://petid.eth.link,https://petid.eth.limo,https://ipfs.hectormorel.xyz,http://localhost:3000"
 PRICE_CENTS = "1999"
 # What a pet shop earns per card registration from its flyer or code. Applies to
 # shops that sign up after a change; existing shops keep the rate on their row.
