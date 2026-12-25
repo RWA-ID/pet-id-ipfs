@@ -71,6 +71,8 @@ const PINATA_GATEWAY = originOf("NEXT_PUBLIC_PINATA_GATEWAY", "https://gateway.p
 /** Alchemy for chain reads/writes, Pinata for the profile upload, the workers for applications and card orders. */
 const APP_BACKENDS = [
   ...originOf("NEXT_PUBLIC_RPC_URL_MAINNET", "https://eth-mainnet.g.alchemy.com"),
+  // Read, not imported: lib/wagmi.ts uses the same list, so app and policy can't drift apart.
+  ...JSON.parse(readFileSync(new URL("../lib/rpc-backups.json", import.meta.url), "utf8")).map((u) => new URL(u).origin),
   ...originOf("NEXT_PUBLIC_RPC_URL_SEPOLIA", "https://eth-sepolia.g.alchemy.com"),
   "https://api.pinata.cloud",
   ...PINATA_GATEWAY,

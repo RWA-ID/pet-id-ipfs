@@ -11,7 +11,7 @@ import {
 } from "@/hooks/useRegistrarV4";
 
 const SITE = "https://petid.eth.link";
-const RESELLER_EMAIL = "petid@onchain-id.id";
+const RESELLER_EMAIL = "hello@yourpetid.xyz";
 
 /** Cloudflare Worker that receives partner applications (see worker/README.md).
  *  Unset in a fresh checkout — the form then falls back to email so the page is

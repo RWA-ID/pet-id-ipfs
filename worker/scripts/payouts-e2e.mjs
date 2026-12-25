@@ -332,7 +332,7 @@ async function main() {
   check(r1.body?.report?.rolledOver?.includes("charlie") && transfersTo(acct.charlie).length === 0, "charlie's $10 rolls over");
   check(transfersTo(acct.delta).length === 0 && r1.body?.report?.failed?.some((f) => f.code === "delta"), "delta's transfer is refused and reported");
   check(mailTo(a.email).some((m) => /\$25\.00/.test(m.subject)), "alpha is emailed the payout");
-  check(mailbox.some((m) => m.to === "petid@onchain-id.id" && /1 paid.*1 failed/.test(m.subject)), "admin gets the run summary");
+  check(mailbox.some((m) => m.to === "hello@yourpetid.xyz" && /1 paid.*1 failed/.test(m.subject)), "admin gets the run summary");
 
   const [marks] = d1Read(`SELECT
       SUM(CASE WHEN payout_id IS NOT NULL THEN 1 ELSE 0 END) AS paid_out,
