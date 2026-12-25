@@ -139,7 +139,7 @@ export default function ShopsPage() {
       )}
 
       <p className="sh-foot sh-noprint">
-        Questions? <a href="mailto:petid@onchain-id.id">petid@onchain-id.id</a> · <Link href="/">petid.eth</Link>
+        Questions? <a href="mailto:hello@yourpetid.xyz">hello@yourpetid.xyz</a> · <Link href="/">petid.eth</Link>
       </p>
     </div>
   );
@@ -367,7 +367,7 @@ function Dashboard({ mine, token, onSaved }: { mine: MyShop; token: string; onSa
 
         {shop.status === "paused" && (
           <div className="sh-note sh-note-err" style={{ marginBottom: 20 }}>
-            Your shop is paused, so new registrations aren&apos;t being credited. Email petid@onchain-id.id to turn it back on.
+            Your shop is paused, so new registrations aren&apos;t being credited. Email hello@yourpetid.xyz to turn it back on.
           </div>
         )}
 

@@ -56,7 +56,7 @@ curl -H "Authorization: Bearer $ADMIN_TOKEN" \
 - `NOTIFY_FROM` must be a **verified sender** on the Resend account or mail is
   rejected. The applicant's address is set as `reply_to`, so replying from the
   notification reaches them directly. It currently reads
-  `PetID <petid@onchain-id.id>` — if `onchain-id.id` isn't the domain verified on
+  `PetID <hello@yourpetid.xyz>` — if `yourpetid.xyz` isn't the domain verified on
   the Resend account, change the var and redeploy, or every send 403s.
 - **A failed send is stamped onto the record** as `notifyError`, so
   `GET /applications` shows which leads were never emailed. The application

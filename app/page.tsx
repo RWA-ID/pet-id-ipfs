@@ -631,7 +631,7 @@ export default function LandingPage() {
               <h5>Connect</h5>
               <ul>
                 <li><a href="https://twitter.com/petidentity" target="_blank" rel="noopener noreferrer">Twitter @petidentity</a></li>
-                <li><a href="mailto:petid@onchain-id.id">petid@onchain-id.id</a></li>
+                <li><a href="mailto:hello@yourpetid.xyz">hello@yourpetid.xyz</a></li>
               </ul>
             </div>
           </div>

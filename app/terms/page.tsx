@@ -16,7 +16,7 @@ export const metadata = pageMetadata({
 });
 
 const UPDATED = "September 11, 2026";
-const CONTACT = "petid@onchain-id.id";
+const CONTACT = "hello@yourpetid.xyz";
 
 const h2: React.CSSProperties = { fontFamily: "'Fraunces',serif", fontSize: "22px", margin: "36px 0 10px", letterSpacing: "-0.01em" };
 const p: React.CSSProperties = { margin: "0 0 12px" };
