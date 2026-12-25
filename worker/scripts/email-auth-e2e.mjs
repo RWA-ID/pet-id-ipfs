@@ -148,6 +148,7 @@ async function main() {
     "STRIPE_SECRET_KEY=sk_test_e2e_unused",
     "STRIPE_WEBHOOK_SECRET=whsec_e2e_unused",
     "RPC_URL=http://127.0.0.1:1", // never reached: nothing here touches the chain
+    "RPC_BACKUP_URLS=",
     // Random, not a well-known dev key. Nothing here signs anything, but the
     // env var has to parse — and anvil's published keys carry real mainnet
     // state (including EIP-7702 sweeper delegations), so they never belong in

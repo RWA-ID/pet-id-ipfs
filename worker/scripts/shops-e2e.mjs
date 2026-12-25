@@ -131,6 +131,7 @@ async function main() {
     "STRIPE_SECRET_KEY=sk_test_e2e_fake",
     "STRIPE_WEBHOOK_SECRET=whsec_e2e_unused",
     `RPC_URL=${RPC_URL}`,
+    "RPC_BACKUP_URLS=",
     // Random, never a well-known dev key — see pay-e2e.mjs. Nothing here signs.
     `FULFILLER_PRIVATE_KEY=0x${randomBytes(32).toString("hex")}`,
   ].join("\n"));

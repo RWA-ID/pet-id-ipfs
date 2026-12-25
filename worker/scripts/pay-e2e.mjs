@@ -18,10 +18,14 @@
  * Google token check (needs a browser sign-in).
  *
  * Run from worker/:  FORK_URL=<mainnet rpc> node scripts/pay-e2e.mjs
+ *
+ * With FAILOVER=1 the worker's main RPC is over quota for the whole run, and swallows the reply
+ * to every transaction it is sent. All the same checks must pass on the backup.
  */
 import { spawn, execFileSync } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
 import { rmSync, writeFileSync, existsSync } from "node:fs";
+import { createServer } from "node:http";
 import {
   createPublicClient, createWalletClient, http, keccak256, namehash, parseAbi, parseEther, toBytes, toHex, zeroHash,
 } from "viem";
@@ -39,6 +43,9 @@ const WORKER_PORT = 8799;
 const RPC = `http://127.0.0.1:${ANVIL_PORT}`;
 const BASE = `http://127.0.0.1:${WORKER_PORT}`;
 const PERSIST = ".wrangler/e2e";
+const FAILOVER = process.env.FAILOVER === "1";
+const BROKEN_PORT = 8547;
+const broken = { refused: 0, swallowed: 0 };
 
 const V5 = "0xe189666820863F6e7c578c81eFd7ED9eAb24d1bb";
 const NAME_WRAPPER = "0xD4416b13d2b3a9aBae7AcD5D6C2BbDBE25686401";
@@ -187,7 +194,28 @@ const paidEvent = (o, pi) => ({
   data: { object: { id: o.sessionId, payment_status: "paid", payment_intent: pi, metadata: { order_id: o.id } } },
 });
 
+/**
+ * An RPC that answers everything with a 429 and a 17-minute Retry-After, except that it passes
+ * transactions on to the chain and then loses the reply.
+ */
+function startBrokenRpc() {
+  const server = createServer(async (req, res) => {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    if (body.includes("eth_sendRawTransaction")) {
+      const sent = await (await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" }, body })).json();
+      if (sent.result) broken.swallowed++;
+      return res.writeHead(503).end("upstream timeout");
+    }
+    broken.refused++;
+    res.writeHead(429, { "retry-after": "1061", "content-type": "application/json" })
+      .end(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: 429, message: "Monthly capacity limit exceeded." } }));
+  });
+  return new Promise((r) => server.listen(BROKEN_PORT, "127.0.0.1", r));
+}
+
 async function main() {
+  if (FAILOVER) await startBrokenRpc();
   // ── Fork ────────────────────────────────────────────────────────────────
   console.log("Starting anvil fork…");
   // detached = its own process group, so cleanup can kill the whole tree.
@@ -205,7 +233,8 @@ async function main() {
   rmSync(PERSIST, { recursive: true, force: true });
   if (existsSync(".dev.vars")) throw new Error("worker/.dev.vars already exists; move it aside first");
   writeFileSync(".dev.vars", [
-    `RPC_URL=${RPC}`,
+    `RPC_URL=${FAILOVER ? `http://127.0.0.1:${BROKEN_PORT}` : RPC}`,
+    `RPC_BACKUP_URLS=${FAILOVER ? RPC : ""}`,
     `FULFILLER_PRIVATE_KEY=${FULFILLER_KEY}`,
     `SESSION_SECRET=${SESSION_SECRET}`,
     `STRIPE_WEBHOOK_SECRET=${WEBHOOK_SECRET}`,
@@ -319,6 +348,15 @@ async function main() {
   const taken = await api("/checkout", { token: aliceToken, method: "POST",
     body: { parent: "dogid.eth", label: o1.label, contenthash: o1.contenthash, returnUrl: "https://petid.eth.limo/register/" } });
   check(taken.status === 409, "checkout for a name already on-chain → 409");
+
+  // ── Sends ───────────────────────────────────────────────────────────────
+  console.log("\nTransactions");
+  const sent = await pub.getTransactionCount({ address: fulfiller.address });
+  check(sent === 3, `exactly 3 transactions sent: two mints and a claim (${sent})`);
+  if (FAILOVER) {
+    check(broken.refused > 0, `the main RPC refused every read (${broken.refused})`);
+    check(broken.swallowed === 3, `every send reached the chain with its reply lost (${broken.swallowed})`);
+  }
 }
 
 main()

@@ -55,6 +55,8 @@ SHOP_PAYOUT_MIN_CENTS = "2000"
 SHOP_PAYOUT_HOLD_DAYS = "30"
 # Mints wait (the order stays paid, the cron retries) while gas is above this.
 MAX_GAS_GWEI = "3"
+# Tried in order when the RPC_URL secret fails (over quota, down, too slow). Keyless, so fine here.
+RPC_BACKUP_URLS = "https://ethereum-rpc.publicnode.com,https://eth.drpc.org,https://gateway.tenderly.co/public/mainnet"
 SITE_URL = "https://petid.eth.limo"
 # This worker's own origin — receipt emails embed the collar QR from /qr/<order>.png.
 PUBLIC_URL = "https://petid-pay.dmpay.workers.dev"
