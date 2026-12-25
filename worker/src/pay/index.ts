@@ -22,10 +22,10 @@
  * transaction in flight at a time: the fulfiller is a single EOA, and two
  * concurrent sends would race for its nonce.
  */
-import { formatEther, getAddress, isAddress, namehash, zeroHash, type Hex } from "viem";
+import { formatEther, getAddress, isAddress, namehash, zeroHash, type Address, type Hex } from "viem";
 import {
-  chain, claimMessage, gasTooHigh, isAvailable, NAME_WRAPPER, nodeOf, orderRefFor,
-  REGISTRAR_ABI, WRAPPER_ABI, type Chain,
+  chain, claimMessage, custodyState, gasTooHigh, isAvailable, mintState, nodeOf, orderRefFor,
+  REGISTRAR_ABI, send, type Chain,
 } from "./chain";
 import {
   acquireLease, getOrder, publicOrder, releaseLease, shouldAlert, updateOrder,
@@ -493,24 +493,22 @@ async function sendMint(env: Env, c: Chain, o: OrderRow): Promise<boolean> {
   const orderRef = o.order_ref as Hex;
 
   // An earlier attempt may have landed without its bookkeeping (worker killed after broadcasting).
-  const minted = await c.pub.readContract({
-    address: c.registrar, abi: REGISTRAR_ABI, functionName: "orderNode", args: [orderRef],
-  });
+  const { node: minted, available } = await mintState(c, o.parent, o.label, orderRef);
   if (minted !== zeroHash) {
     if (await updateOrder(env, o.id, { status: "minted", error: null }, ["paid"])) await emailMinted(env, o);
     return true;
   }
-  if (!(await isAvailable(c, o.parent, o.label))) {
+  if (!available) {
     await refundOrder(env, o, "name registered by someone else before the mint");
     return true;
   }
 
   try {
-    const { request } = await c.pub.simulateContract({
-      account: c.account, address: c.registrar, abi: REGISTRAR_ABI, functionName: "mintCustodial",
-      args: [namehash(o.parent), o.label, o.contenthash as Hex, orderRef],
+    const args: [Hex, string, Hex, Hex] = [namehash(o.parent), o.label, o.contenthash as Hex, orderRef];
+    await c.pub.simulateContract({
+      account: c.account, address: c.registrar, abi: REGISTRAR_ABI, functionName: "mintCustodial", args,
     });
-    const hash = await c.wallet.writeContract(request);
+    const hash = await send(c, { functionName: "mintCustodial", args });
     await updateOrder(env, o.id, { mint_tx: hash });
     if (!(await updateOrder(env, o.id, { status: "minting", error: null }, ["paid"]))) {
       const now = await getOrder(env, o.id);
@@ -551,11 +549,8 @@ async function sendClaim(env: Env, c: Chain, o: OrderRow): Promise<boolean> {
   const to = getAddress(o.claim_to!);
   const node = nodeOf(o.parent, o.label);
 
-  const custody = await c.pub.readContract({
-    address: c.registrar, abi: REGISTRAR_ABI, functionName: "custodyOrder", args: [node],
-  });
+  const { custody, owner } = await custodyState(c, node);
   if (custody === zeroHash) {
-    const owner = await c.pub.readContract({ address: NAME_WRAPPER, abi: WRAPPER_ABI, functionName: "ownerOf", args: [BigInt(node)] });
     if (owner === to) {
       // Released by an earlier attempt whose bookkeeping didn't land.
       if (await updateOrder(env, o.id, { status: "claimed", error: null }, ["claim_requested"])) await emailClaimed(env, o);
@@ -567,11 +562,11 @@ async function sendClaim(env: Env, c: Chain, o: OrderRow): Promise<boolean> {
   }
 
   try {
-    const { request } = await c.pub.simulateContract({
-      account: c.account, address: c.registrar, abi: REGISTRAR_ABI, functionName: "releaseCustodial",
-      args: [namehash(o.parent), o.label, to],
+    const args: [Hex, string, Address] = [namehash(o.parent), o.label, to];
+    await c.pub.simulateContract({
+      account: c.account, address: c.registrar, abi: REGISTRAR_ABI, functionName: "releaseCustodial", args,
     });
-    const hash = await c.wallet.writeContract(request);
+    const hash = await send(c, { functionName: "releaseCustodial", args });
     await updateOrder(env, o.id, { claim_tx: hash });
     if (!(await updateOrder(env, o.id, { status: "claiming", error: null }, ["claim_requested"]))) {
       const now = await getOrder(env, o.id);

@@ -234,6 +234,7 @@ async function main() {
     `STRIPE_API_BASE=http://127.0.0.1:${MOCK_PORT}`,
     "STRIPE_WEBHOOK_SECRET=whsec_e2e_unused",
     "RPC_URL=http://127.0.0.1:1", // never reached: nothing here touches the chain
+    "RPC_BACKUP_URLS=",
     `FULFILLER_PRIVATE_KEY=0x${randomBytes(32).toString("hex")}`,
     "RESEND_API_KEY=re_e2e_mock",
     `RESEND_API_BASE=http://127.0.0.1:${MOCK_PORT}`,

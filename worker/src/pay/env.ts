@@ -34,6 +34,8 @@ export interface Env {
    * worker sends no Origin.
    */
   RPC_URL: string;
+  /** [vars] Comma-separated keyless RPCs, tried in order when RPC_URL fails. The local tests blank it. */
+  RPC_BACKUP_URLS?: string;
   RESEND_API_KEY?: string;
   /**
    * Resend's API origin. Only ever set away from the default to point mail at a
